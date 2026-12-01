@@ -6,6 +6,7 @@ import { solarTimes, moonPhase } from "./astronomy";
 import { hash, compass, beaufort, condition } from "./weather";
 import { SKY_WINDOW_COUNT } from "../RotterdamSkyline";
 import type { CelestialBody, ConditionMode, HeaderData, PrecipMode } from "./types";
+import type { Lang } from "../i18n";
 
 const LAT = 51.92;
 const LON = 4.48;
@@ -13,7 +14,11 @@ const VIEWBOX_WIDTH = 1600;
 const HORIZON_Y = 232;
 const DUSK_LEAD_MINUTES = 25;
 const MAX_LIT_RATIO = 0.34;
-const LOCALE = "nl-NL";
+const LOCALE: Record<Lang, string> = { nl: "nl-NL", en: "en-GB" };
+const SKY_TEXT: Record<Lang, { calm: string; sunset: string; sunrise: string }> = {
+  nl: { calm: "windstil", sunset: "zon onder", sunrise: "zon op" },
+  en: { calm: "calm", sunset: "sunset", sunrise: "sunrise" },
+};
 
 export type SkyColophon = {
   month: string;
@@ -51,12 +56,14 @@ function moonCrescentPath(cx: number, cy: number, r: number, phase: number): str
   );
 }
 
-function formatWaterLevel(level: number): string {
-  const value = level.toFixed(2).replace(".", ",");
+function formatWaterLevel(level: number, lang: Lang): string {
+  const value = lang === "nl" ? level.toFixed(2).replace(".", ",") : level.toFixed(2);
   return `Maas ${level >= 0 ? "+" : "−"}${value.replace("-", "")} m NAP`;
 }
 
-export function useSkyState(weather: HeaderData | null, now: Date): SkyState {
+export function useSkyState(weather: HeaderData | null, now: Date, lang: Lang = "nl"): SkyState {
+  const locale = LOCALE[lang];
+  const text = SKY_TEXT[lang];
   return useMemo(() => {
     const { sunrise, sunset } = solarTimes(now, LAT, LON);
     const isDay = now >= sunrise && now <= sunset;
@@ -106,25 +113,25 @@ export function useSkyState(weather: HeaderData | null, now: Date): SkyState {
     const hazeFactor = mode === "fog" ? 0.4 : 1;
     const precipMode: PrecipMode = mode === "rain" || mode === "storm" || mode === "snow" ? mode : null;
 
-    const month = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(now);
+    const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(now);
 
     const weatherText =
       weather && Number.isFinite(weather.temperature)
         ? (() => {
-            const { label } = condition(weather.weatherCode);
+            const { label } = condition(weather.weatherCode, lang);
             const parts = [`${Math.round(weather.temperature as number)}°`, label];
-            const dirLabel = compass(weather.windDirection);
+            const dirLabel = compass(weather.windDirection, lang);
             const bft = beaufort(weather.windSpeed);
-            if (dirLabel && bft !== null) parts.push(bft === 0 ? "windstil" : `wind ${dirLabel} ${bft}`);
+            if (dirLabel && bft !== null) parts.push(bft === 0 ? text.calm : `wind ${dirLabel} ${bft}`);
             return parts.join(" · ");
           })()
         : null;
 
     const water = Number.isFinite(weather?.waterLevel)
-      ? formatWaterLevel(weather?.waterLevel as number)
+      ? formatWaterLevel(weather?.waterLevel as number, lang)
       : null;
 
-    const sun = `${isDay ? "zon onder" : "zon op"} ${new Intl.DateTimeFormat(LOCALE, {
+    const sun = `${isDay ? text.sunset : text.sunrise} ${new Intl.DateTimeFormat(locale, {
       hour: "2-digit",
       minute: "2-digit",
     }).format(isDay ? sunset : sunrise)}`;
@@ -139,5 +146,5 @@ export function useSkyState(weather: HeaderData | null, now: Date): SkyState {
       hazeFactor,
       colophon: { month, weather: weatherText, water, sun },
     };
-  }, [weather, now]);
+  }, [weather, now, lang, locale, text]);
 }

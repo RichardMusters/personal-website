@@ -11,20 +11,34 @@ import { useSkyState } from "./sky/useSkyState";
 import type { HeaderData } from "./sky/types";
 import type { SkyColophon } from "./sky/useSkyState";
 import {
-  EdNav, EdHero, EdStrip, EdAbout, EdAiDev, EdProjects, EdNumbers, EdContact, DarkToggle,
+  EdNav, EdHero, EdStrip, EdAbout, EdAiDev, EdProjects, EdNumbers, EdContact, DarkToggle, LangToggle,
 } from "./Sections";
+import type { Lang, PageKey } from "./i18n";
 
 const WEATHER_REFRESH_MS = 15 * 60_000;
 const CLOCK_TICK_MS = 60_000;
 
 /**
- * Gedeelde pagina-omlijsting: dark-mode, skyline/brug-achtergrond en de
- * weer/water-data. `children` krijgt de colofon-data mee voor de hero.
+ * Gedeelde pagina-omlijsting: dark-mode, taalschakelaar, skyline/brug-achtergrond
+ * en de weer/water-data. `children` krijgt de colofon-data mee voor de hero.
  */
-export function EditorialShell({ children }: { children: (colophon: SkyColophon) => ReactNode }) {
+export function EditorialShell({
+  children,
+  lang = "nl",
+  page,
+}: {
+  children: (colophon: SkyColophon) => ReactNode;
+  lang?: Lang;
+  /** Welke pagina dit is, zodat de taalschakelaar naar de vertaalde versie linkt. */
+  page: PageKey;
+}) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
-  const [dark, setDark] = useState(false);
+  // Neem de modus over van de vorige pagina (bijv. na wisselen van taal);
+  // bij een verse paginaload staat <html> op "light".
+  const [dark, setDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark"
+  );
   const [weather, setWeather] = useState<HeaderData | null>(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -32,6 +46,11 @@ export function EditorialShell({ children }: { children: (colophon: SkyColophon)
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
+
+  // De root-layout rendert lang="nl"; zet de juiste taal voor schermlezers/vertalers.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   // Track page scroll progress to drive the skyline → bridge crossfade
   useEffect(() => {
@@ -81,7 +100,7 @@ export function EditorialShell({ children }: { children: (colophon: SkyColophon)
     return () => window.clearInterval(tick);
   }, []);
 
-  const sky = useSkyState(weather, now);
+  const sky = useSkyState(weather, now, lang);
   const tokens = (dark ? darkTokens : lightTokens) as CSSProperties;
 
   return (
@@ -90,9 +109,12 @@ export function EditorialShell({ children }: { children: (colophon: SkyColophon)
       className={styles.root}
       style={{ ...tokens, ...editorialStyles.page } as CSSProperties}
     >
-      {/* Sticky wrapper keeps the toggle pinned top-left of the viewport */}
+      {/* Sticky wrapper keeps the toggles pinned top-left of the viewport */}
       <div style={{ position: "sticky", top: 0, height: 0, zIndex: 50 }}>
-        <DarkToggle dark={dark} onToggle={() => setDark(!dark)} />
+        <div className={styles.toggleGroup}>
+          <DarkToggle dark={dark} onToggle={() => setDark(!dark)} lang={lang} />
+          <LangToggle lang={lang} page={page} />
+        </div>
       </div>
 
       {/* Skyline + bridge + sky overlay live in a fixed-viewport sticky
@@ -122,19 +144,19 @@ export function EditorialShell({ children }: { children: (colophon: SkyColophon)
   );
 }
 
-export default function Editorial() {
+export default function Editorial({ lang = "nl" }: { lang?: Lang }) {
   return (
-    <EditorialShell>
+    <EditorialShell lang={lang} page="home">
       {(colophon) => (
         <>
-          <EdNav />
-          <EdHero colophon={colophon} />
+          <EdNav lang={lang} />
+          <EdHero colophon={colophon} lang={lang} />
           <EdStrip />
-          <EdAbout />
-          <EdAiDev />
-          <EdProjects />
-          <EdNumbers />
-          <EdContact />
+          <EdAbout lang={lang} />
+          <EdAiDev lang={lang} />
+          <EdProjects lang={lang} />
+          <EdNumbers lang={lang} />
+          <EdContact lang={lang} />
         </>
       )}
     </EditorialShell>

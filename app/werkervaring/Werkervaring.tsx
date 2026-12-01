@@ -6,11 +6,15 @@ import { EditorialShell } from "../components/editorial/Editorial";
 import { EdNav, EdContact } from "../components/editorial/Sections";
 import { editorialStyles } from "../components/editorial/tokens";
 import type { SkyColophon } from "../components/editorial/sky/useSkyState";
+import type { Lang } from "../components/editorial/i18n";
 import styles from "./werkervaring.module.css";
-import {
-  headings, intro, facts, roles, featuredLabels, featured, skillsIntro, coreSkillsTitle,
-  coreSkills, skills, educationIntro, education, contactIntro,
-} from "./data";
+import * as nl from "./data";
+import * as en from "./data.en";
+
+type Content = typeof nl;
+
+// `satisfies` laat TypeScript checken dat de Engelse versie dezelfde vorm heeft als de Nederlandse.
+const content = { nl, en } satisfies Record<Lang, Content>;
 
 const label: CSSProperties = {
   ...editorialStyles.mono,
@@ -39,8 +43,9 @@ function Heading({ children, style }: { children: ReactNode; style?: CSSProperti
   );
 }
 
-function Hero({ colophon }: { colophon: SkyColophon }) {
-  const left = ["No. 02", "Werkervaring", colophon.water].filter((p): p is string => Boolean(p));
+function Hero({ colophon, c }: { colophon: SkyColophon; c: Content }) {
+  const { intro, headings, facts, ui } = c;
+  const left = ["No. 02", ui.metaLabel, colophon.water].filter((p): p is string => Boolean(p));
   const right = [colophon.month, colophon.weather].filter((p): p is string => Boolean(p));
 
   return (
@@ -84,7 +89,7 @@ function Hero({ colophon }: { colophon: SkyColophon }) {
         </div>
 
         <div className={ed.quoteCard}>
-          <div style={{ ...label, color: "var(--mint-deep)", marginBottom: 20 }}>In het kort</div>
+          <div style={{ ...label, color: "var(--mint-deep)", marginBottom: 20 }}>{ui.factsTitle}</div>
           <dl className={styles.facts}>
             {facts.map((f) => (
               <div key={f.label} className={styles.factRow}>
@@ -99,7 +104,8 @@ function Hero({ colophon }: { colophon: SkyColophon }) {
   );
 }
 
-function Timeline() {
+function Timeline({ c }: { c: Content }) {
+  const { headings, roles } = c;
   return (
     <section id="loopbaan" className={ed.aboutSection}>
       <SectionHeader title={headings.loopbaan.label} number="01" />
@@ -139,7 +145,8 @@ function Timeline() {
   );
 }
 
-function Featured() {
+function Featured({ c }: { c: Content }) {
+  const { headings, featured, featuredLabels, ui } = c;
   return (
     <section className={ed.projectsSection}>
       <SectionHeader title={headings.featured.label} number="02" />
@@ -169,7 +176,7 @@ function Featured() {
             </div>
             {p.href && (
               <a href={p.href} target="_blank" rel="noreferrer" className={ed.inlineLink} style={editorialStyles.mono}>
-                Lees meer &rarr;
+                {ui.readMore} &rarr;
               </a>
             )}
           </article>
@@ -179,7 +186,8 @@ function Featured() {
   );
 }
 
-function Skills() {
+function Skills({ c }: { c: Content }) {
+  const { headings, skillsIntro, coreSkillsTitle, coreSkills, skills } = c;
   return (
     <section className={ed.aboutSection}>
       <SectionHeader title={headings.skills.label} number="03" />
@@ -212,7 +220,8 @@ function Skills() {
   );
 }
 
-function Education() {
+function Education({ c }: { c: Content }) {
+  const { headings, educationIntro, education } = c;
   return (
     <section className={ed.aboutSection}>
       <SectionHeader title={headings.education.label} number="04" />
@@ -236,18 +245,19 @@ function Education() {
   );
 }
 
-export default function Werkervaring() {
+export default function Werkervaring({ lang = "nl" }: { lang?: Lang }) {
+  const c = content[lang];
   return (
-    <EditorialShell>
+    <EditorialShell lang={lang} page="werkervaring">
       {(colophon) => (
         <>
-          <EdNav current="werkervaring" />
-          <Hero colophon={colophon} />
-          <Timeline />
-          <Featured />
-          <Skills />
-          <Education />
-          <EdContact number="05" intro={contactIntro} />
+          <EdNav current="werkervaring" lang={lang} />
+          <Hero colophon={colophon} c={c} />
+          <Timeline c={c} />
+          <Featured c={c} />
+          <Skills c={c} />
+          <Education c={c} />
+          <EdContact number="05" intro={c.contactIntro} lang={lang} />
         </>
       )}
     </EditorialShell>

@@ -1,6 +1,7 @@
 // app/werkervaring/data.ts
-// Alle inhoud van /werkervaring staat hier. Pas alleen dit bestand aan om
+// Alle Nederlandse inhoud van /werkervaring staat hier. Pas alleen dit bestand aan om
 // teksten, rollen, projecten of skills bij te werken — de layout volgt vanzelf.
+// De Engelse versie (/en/werkervaring) staat in data.en.ts: houd die in de pas.
 
 export type Role = {
   company: string;
@@ -26,6 +27,13 @@ export type FeaturedProject = {
 };
 
 export type SkillGroup = { title: string; items: string[] };
+
+/** Losse labels in de layout. */
+export const ui = {
+  metaLabel: "Werkervaring",
+  factsTitle: "In het kort",
+  readMore: "Lees meer",
+};
 
 /** Koppen per sectie: `title` is de eerste regel, `accent` de cursieve groene regel. */
 export const headings = {
@@ -180,11 +188,11 @@ export const featured: FeaturedProject[] = [
   },
 ];
 
-export const skillsIntro =
+export const skillsIntro: string =
   "Mijn werk draait om techniek én om de mensen die ermee werken. Ik breng vragen uit de " +
   "organisatie, technische mogelijkheden en de uitvoering bij elkaar.";
 
-export const coreSkillsTitle = "Waar ik me mee bezighoud";
+export const coreSkillsTitle: string = "Waar ik me mee bezighoud";
 
 export const coreSkills = [
   "IT-infrastructuur en cloudarchitectuur",
@@ -202,7 +210,7 @@ export const skills: SkillGroup[] = [
   { title: "Samenwerking, testen & integratie", items: ["Jira", "Confluence", "Postman", "SoapUI", "HTML / CSS"] },
 ];
 
-export const educationIntro =
+export const educationIntro: string =
   "Van elektrotechniek tot AI: ik blijf graag bijleren. Nieuwe kennis krijgt voor mij vooral " +
   "waarde als ik die in de praktijk kan gebruiken.";
 

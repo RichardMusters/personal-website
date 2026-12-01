@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  padding: 24px clamp(20px, 4vw, 56px) 24px clamp(72px, 8vw, 104px);
+  padding: 24px clamp(20px, 4vw, 56px) 24px clamp(176px, 14vw, 200px);
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 5;
@@ -389,11 +389,18 @@
   position: relative;
 }
 
-.toggleButton {
+.toggleGroup {
   position: absolute;
   left: 24px;
   top: 24px;
   z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.toggleButton {
+  position: relative;
+  flex: 0 0 auto;
   width: 56px;
   height: 28px;
   border-radius: 999px;
@@ -405,6 +412,48 @@
   align-items: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.langToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-sand-2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-decoration: none;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.langActive,
+.langOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+}
+
+.langActive {
+  background: var(--mint-deep);
+  color: var(--bg-sand);
+}
+
+.langOption {
+  color: var(--ink-3);
+  transition: color 0.2s ease;
+}
+
+.langToggle:hover .langOption,
+.langToggle:focus-visible .langOption {
+  color: var(--ink);
 }
 
 .toggleKnob {
@@ -460,6 +509,12 @@
 @media (max-width: 800px) {
   .nav {
     padding-left: 20px;
+    padding-top: 64px;
+  }
+
+  .toggleGroup {
+    left: 16px;
+    top: 12px;
   }
 
   .navLinks {
@@ -497,7 +552,6 @@
   }
 
   .nav {
-    padding-top: 64px;
     gap: 16px;
   }
 
@@ -576,11 +630,6 @@
 
   .contactFooter {
     margin-top: 72px;
-  }
-
-  .toggleButton {
-    left: 16px;
-    top: 12px;
   }
 
   .backgroundViewport {

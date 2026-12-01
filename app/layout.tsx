@@ -13,6 +13,7 @@ const fraunces = Fraunces({
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.richardmusters.nl"),
   title: "Richard Musters",
   description: "IT Manager bij Harmony Verzekeringen · Rotterdam",
 };
